@@ -10,7 +10,7 @@ and common issues.
 - **CUDA toolkit** with `nvcc` matching your PyTorch CUDA version
 - **PyTorch** with CUDA support (CPU-only builds are not supported)
 - **ninja** build system (for parallel compilation)
-- **C++17** compatible compiler (GCC >= 7, Clang >= 5)
+- **C++17** compatible compiler (GCC >= 7, Clang >= 5); PyTorch >= 2.14 requires a **C++20** compiler. The build uses the standard PyTorch selects.
 
 ## Method 1: Pre-built wheels (no compilation)
 

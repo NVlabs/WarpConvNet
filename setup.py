@@ -281,7 +281,6 @@ if _HAS_TORCH:
     _commit_define = f'-DWARPCONVNET_BUILD_COMMIT="{BUILD_COMMIT}"'
 
     cxx_args = [
-        "-std=c++17",
         "-O3",
         "-DWITH_CUDA",
         _commit_define,
@@ -290,7 +289,6 @@ if _HAS_TORCH:
     ]
 
     nvcc_args = [
-        "-std=c++17",
         "-O3",
         "--expt-relaxed-constexpr",
         "--expt-extended-lambda",
