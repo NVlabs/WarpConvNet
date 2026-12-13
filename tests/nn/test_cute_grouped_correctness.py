@@ -224,3 +224,27 @@ def test_cute_grouped_forward_multi_batch():
     assert not isinstance(out, int), f"cute_grouped returned error status {out}"
     assert not out.isnan().any(), "cute_grouped output contains NaN"
     torch.testing.assert_close(out, ref, atol=0.01, rtol=0.01)
+
+
+# ---------------------------------------------------------------------------
+# Host synchronization
+# ---------------------------------------------------------------------------
+
+def test_cute_grouped_warm_calls_do_not_sync():
+    """Once the kernel map's grouped geometry is cached, forward and backward
+    must not synchronize with the host: they run once per layer per step."""
+    feats, weight, kmap, N_actual = _make_test_data(500, 64, 64)
+    grad_output = torch.randn(N_actual, 64, device="cuda")
+
+    def step():
+        out = _cute_grouped_forward_logic(feats, weight, kmap, N_actual)
+        grads = _cute_grouped_backward_logic(grad_output, feats, weight, kmap, (True, True))
+        return out, grads
+
+    step()
+    torch.cuda.synchronize()
+    torch.cuda.set_sync_debug_mode("error")
+    try:
+        step()
+    finally:
+        torch.cuda.set_sync_debug_mode("default")

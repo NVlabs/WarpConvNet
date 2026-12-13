@@ -148,11 +148,9 @@ def _prepare_grouped_params(
     ) = geo
 
     # weight_ptrs: must recompute each call (weight tensor changes after optim step)
-    base_ptr = weight.data_ptr()
+    # A Python-int offset adds on the device: no host-to-device copy or sync per call.
     stride_bytes = weight.stride(0) * weight.element_size()
-    weight_ptrs = (
-        torch.tensor(base_ptr, dtype=torch.int64, device=device) + group_indices_dev * stride_bytes
-    )
+    weight_ptrs = group_indices_dev * stride_bytes + weight.data_ptr()
 
     return (
         weight_ptrs,
@@ -182,11 +180,9 @@ def _prepare_grouped_trAB_params(
     group_indices_dev, gather_sizes, map_offsets = geo
 
     # output_ptrs: must recompute (grad_weight is freshly allocated each call)
-    base_ptr = grad_weight.data_ptr()
+    # A Python-int offset adds on the device: no host-to-device copy or sync per call.
     stride_bytes = grad_weight.stride(0) * grad_weight.element_size()
-    output_ptrs = (
-        torch.tensor(base_ptr, dtype=torch.int64, device=device) + group_indices_dev * stride_bytes
-    )
+    output_ptrs = group_indices_dev * stride_bytes + grad_weight.data_ptr()
 
     # in_maps/out_maps are already on CUDA — avoid redundant .to(device)
     in_map_dev = kernel_map.in_maps.int().contiguous()
